@@ -4,11 +4,57 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Калькулятор стоимости заказа</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #00000010;
+        }
+
+        h1 {
+            font-size: 28px;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            box-sizing: border-box;
+            border: 1px solid #aaa;
+            border-radius: 5px;
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        #result {
+            background: #e8edf5;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
 </head>
+
 <body>
-    <div class="container">
+    <main class="container">
         <h1>Калькулятор стоимости заказа</h1>
 
         <form id="calculator">
@@ -17,33 +63,25 @@
 
             <p>Выберите товар:</p>
 
-            <div>
-                <label>
-                    <input type="radio" name="product" value="notebook" checked>
-                    Тетрадь — 150 руб.
-                </label>
-            </div>
+            <label>
+                <input type="radio" name="product" value="150" checked>
+                Тетрадь — 150 руб.
+            </label>
 
-            <div>
-                <label>
-                    <input type="radio" name="product" value="backpack">
-                    Рюкзак — 450 руб.
-                </label>
-            </div>
+            <label>
+                <input type="radio" name="product" value="450">
+                Рюкзак — 450 руб.
+            </label>
 
-            <div>
-                <label>
-                    <input type="radio" name="product" value="headphones">
-                    Наушники — 1200 руб.
-                </label>
-            </div>
+            <label>
+                <input type="radio" name="product" value="1200">
+                Наушники — 1200 руб.
+            </label>
 
-            <div>
-                <label>
-                    <input type="radio" name="product" value="keyboard">
-                    Клавиатура — 3500 руб.
-                </label>
-            </div>
+            <label>
+                <input type="radio" name="product" value="3500">
+                Клавиатура — 3500 руб.
+            </label>
 
             <div id="options" hidden>
                 <label for="option">Размер рюкзака:</label>
@@ -60,8 +98,63 @@
                 </label>
             </div>
 
-            <p id="result"></p>
+            <p id="result" aria-live="polite"></p>
         </form>
-    </div>
+    </main>
+
+    <script>
+        "use strict";
+
+        const form = document.getElementById("calculator");
+        const quantity = document.getElementById("quantity");
+        const options = document.getElementById("options");
+        const option = document.getElementById("option");
+        const properties = document.getElementById("properties");
+        const property = document.getElementById("property");
+        const result = document.getElementById("result");
+
+        function calculate() {
+            const product = document.querySelector(
+                "input[name=product]:checked"
+            );
+
+            let price = Number(product.value);
+            const count = Number(quantity.value);
+
+            options.hidden = product.value !== "450";
+            properties.hidden = product.value !== "1200";
+
+            if (product.value === "450") {
+                price += Number(option.value);
+            }
+
+            if (product.value === "1200" && property.checked) {
+                price += 300;
+            }
+
+            if (!Number.isInteger(count) || count <= 0) {
+                result.textContent = "Введите корректное количество";
+                return;
+            }
+
+            const total = price * count;
+
+            if (!Number.isSafeInteger(total)) {
+                result.textContent = "Слишком большое количество";
+                return;
+            }
+
+            result.textContent = "Итого: " + total + " руб.";
+        }
+
+        quantity.addEventListener("input", calculate);
+        form.addEventListener("change", calculate);
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+        });
+
+        calculate();
+    </script>
 </body>
 </html>
